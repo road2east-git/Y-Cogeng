@@ -90,9 +90,13 @@ function appendFile(entry, kind) {
   if (kind === 'photo') {
     const image = document.createElement('img');
     image.alt = '';
+    image.loading = 'lazy';
+    image.decoding = 'async';
     entry.objectUrl = URL.createObjectURL(entry.file);
-    image.addEventListener('load', () => thumb.replaceChildren(image), {once: true});
+    image.addEventListener('load', () => thumb.firstChild.remove(), {once: true});
+    image.addEventListener('error', () => image.remove(), {once: true});
     image.src = entry.objectUrl;
+    thumb.append(image);
   }
   const info = document.createElement('div');
   info.className = 'file-info';
@@ -142,10 +146,6 @@ function addFiles(files, kind) {
     if (!file.size || file.size > fileLimit) {
       messages.add('이 파일을 추가할 수 없습니다. 다른 파일을 선택해 주세요.');
       continue;
-    }
-    if (kind === 'photo' && entries.photo.length >= limits.photoCount) {
-      messages.add('사진은 한 번에 8장까지 선택할 수 있습니다.');
-      break;
     }
     if (entries[kind].some(({file: other}) => other.name === file.name && other.size === file.size && other.lastModified === file.lastModified)) continue;
     if (kind === 'video' && entries.video.length) removeEntry('video', entries.video[0]);
@@ -313,4 +313,64 @@ const invitationDialog = document.querySelector('#invitation-dialog');
 document.querySelector('#invitation-open')?.addEventListener('click', () => {
   invitationDialog.showModal();
   invitationDialog.scrollTop = 0;
+});
+
+const submissionListDialog = document.querySelector('#submission-list-dialog');
+const submissionListMessage = document.querySelector('#submission-list-message');
+const submissionListTable = document.querySelector('#submission-list-table');
+const submissionListRows = document.querySelector('#submission-list-rows');
+const submissionListRefresh = document.querySelector('#submission-list-refresh');
+let submissionListRequest;
+let submissionListTimer;
+
+async function refreshSubmissionList() {
+  if (!submissionListDialog.open || submissionListRequest) return;
+  const request = new AbortController();
+  submissionListRequest = request;
+  submissionListRefresh.disabled = true;
+  if (submissionListTable.hidden) submissionListMessage.textContent = '제출현황을 불러오는 중입니다.';
+  try {
+    const response = await fetch(new URL('/api/submissions/overview', apiOrigin), {
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(15000)]),
+      cache: 'no-store',
+    });
+    if (!response.ok) throw new Error();
+    const {submissions} = await response.json();
+    if (request.signal.aborted) return;
+    const rows = document.createDocumentFragment();
+    for (const {number, date, name, photoCount, videoCount} of submissions) {
+      const row = document.createElement('tr');
+      for (const value of [number, date, name, `${photoCount}장`, `${videoCount}개`]) {
+        row.insertCell().textContent = value;
+      }
+      rows.append(row);
+    }
+    submissionListRows.replaceChildren(rows);
+    submissionListTable.hidden = submissions.length === 0;
+    const message = submissions.length ? `총 ${submissions.length}건` : '아직 제출된 자료가 없습니다.';
+    if (submissionListMessage.textContent !== message) submissionListMessage.textContent = message;
+  } catch {
+    if (!request.signal.aborted) submissionListMessage.textContent = '최신 제출현황을 불러오지 못했습니다. 새로고침을 눌러 주세요.';
+  } finally {
+    if (submissionListRequest === request) {
+      submissionListRequest = undefined;
+      submissionListRefresh.disabled = false;
+    }
+  }
+}
+
+document.querySelector('#submission-list-open').addEventListener('click', () => {
+  submissionListDialog.showModal();
+  submissionListDialog.scrollTop = 0;
+  refreshSubmissionList();
+  submissionListTimer = setInterval(refreshSubmissionList, 30000);
+});
+submissionListRefresh.addEventListener('click', refreshSubmissionList);
+submissionListDialog.addEventListener('close', () => {
+  clearInterval(submissionListTimer);
+  submissionListRequest?.abort();
+  submissionListRequest = undefined;
+  submissionListRefresh.disabled = false;
+  submissionListTable.hidden = true;
+  submissionListRows.replaceChildren();
 });

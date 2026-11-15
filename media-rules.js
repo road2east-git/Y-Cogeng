@@ -1,5 +1,4 @@
 const limits = {
-  photoCount: 8,
   photoBytes: 25 * 1024 * 1024,
   videoBytes: 250 * 1024 * 1024,
   partBytes: 8 * 1024 * 1024,

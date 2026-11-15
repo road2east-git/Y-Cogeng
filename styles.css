@@ -33,7 +33,7 @@ button:disabled { cursor: default; opacity: .65; }
 .wordmark { display: flex; align-items: center; gap: 11px; font-weight: 700; font-size: 13px; letter-spacing: -.025em; }
 .wordmark img { flex-shrink: 0; }
 .header-link { text-decoration: none; font-size: 13px; font-weight: 700; color: var(--lime); white-space: nowrap; padding: 9px 0; }
-.header-link span { margin-left: 5px; }
+button.header-link { padding: 8px 12px; border: 1px solid #77865b; border-radius: 7px; background: transparent; }
 .header-link:hover { text-decoration: underline; }
 .header-link:focus-visible, .hero :focus-visible { outline-color: var(--lime); }
 .hero { color: #f4f4e8; background: var(--pine); }
@@ -77,8 +77,8 @@ fieldset:disabled .drop { cursor: default; opacity: .68; }
 .files:not(:empty) { margin-top: 13px; }
 .file-card { min-width: 0; border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: #fff; }
 .file-row { display: grid; grid-template-columns: 62px minmax(0, 1fr) 36px; align-items: center; gap: 11px; }
-.file-thumb { display: grid; place-items: center; width: 62px; height: 53px; overflow: hidden; border-radius: 7px; background: #e0e9d2; color: #455a3d; font-size: 12px; }
-.file-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.file-thumb { position: relative; display: grid; place-items: center; width: 62px; height: 53px; overflow: hidden; border-radius: 7px; background: #e0e9d2; color: #455a3d; font-size: 12px; }
+.file-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .file-info { min-width: 0; display: grid; gap: 3px; }
 .file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
 .file-size { color: var(--muted); font-size: 11px; }
@@ -108,11 +108,20 @@ fieldset:disabled .drop { cursor: default; opacity: .68; }
 .footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
 .footer .shell { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; padding-block: 21px; }
 
-body:has(.invitation-dialog[open]) { overflow: hidden; }
-.invitation-dialog { width: min(740px, calc(100% - 24px)); max-width: none; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); padding: 0; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: inherit; }
-.invitation-dialog::backdrop { background: rgba(13, 20, 12, .72); }
-.invitation-header { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--paper); }
-.invitation-header h2 { font-size: 20px; }
+body:has(.event-dialog[open]) { overflow: hidden; }
+.event-dialog { width: min(740px, calc(100% - 24px)); max-width: none; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); padding: 0; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: inherit; }
+.event-dialog::backdrop { background: rgba(13, 20, 12, .72); }
+.dialog-header { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--paper); }
+.dialog-header h2 { font-size: 20px; }
+.dialog-actions { display: flex; align-items: center; gap: 8px; }
+.dialog-actions .secondary { padding-inline: 10px; white-space: nowrap; }
+.submission-list { padding: 12px clamp(8px, 3vw, 20px) 20px; }
+.submission-list p { margin-block: 2px 12px; font-size: 13px; color: var(--muted); }
+.submission-list table { width: 100%; border-collapse: collapse; font-size: clamp(12px, 2.7vw, 14px); }
+.submission-list th, .submission-list td { padding: 9px clamp(4px, 1.5vw, 12px); border-bottom: 1px solid var(--line); text-align: left; }
+.submission-list th { background: #e4eadb; white-space: nowrap; }
+.submission-list td:nth-child(3) { width: 100%; overflow-wrap: anywhere; }
+.submission-list td:not(:nth-child(3)) { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .invitation-pages img { display: block; width: 100%; height: auto; }
 .invitation-pages img + img { border-top: 1px solid var(--line); }
 
