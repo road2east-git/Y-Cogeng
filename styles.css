@@ -33,7 +33,8 @@ button:disabled { cursor: default; opacity: .65; }
 .wordmark { display: flex; align-items: center; gap: 11px; font-weight: 700; font-size: 13px; letter-spacing: -.025em; }
 .wordmark img { flex-shrink: 0; }
 .header-link { text-decoration: none; font-size: 13px; font-weight: 700; color: var(--lime); white-space: nowrap; padding: 9px 0; }
-button.header-link { padding: 8px 12px; border: 1px solid #77865b; border-radius: 7px; background: transparent; }
+.header-actions { display: flex; gap: 8px; align-items: center; }
+.header-actions .header-link { padding: 8px 12px; border: 1px solid #77865b; border-radius: 7px; background: transparent; }
 .header-link:hover { text-decoration: underline; }
 .header-link:focus-visible, .hero :focus-visible { outline-color: var(--lime); }
 .hero { color: #f4f4e8; background: var(--pine); }
@@ -146,7 +147,9 @@ body:has(.event-dialog[open]) { overflow: hidden; }
   .identity label:last-child { grid-column: 1 / -1; }
 }
 @media (max-width: 590px) {
-  .header-inner { min-height: 55px; }
+  .header-inner { min-height: 55px; gap: 6px; }
+  .header-actions { gap: 4px; }
+  .header-actions .header-link { padding: 8px; }
   .wordmark, .header-link { font-size: 12px; }
   .wordmark img { width: 26px; height: 26px; }
   .hero-inner { grid-template-columns: 1fr; gap: 17px; padding: 25px 0 23px; }
