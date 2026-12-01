@@ -28,7 +28,7 @@
   <a id="home" href="../">← 행사 메인으로</a>
   <h1>감사의 밤 추억 사진</h1>
   <div class="screen">
-    <video controls playsinline controlslist="nodownload" preload="metadata" poster="cover.jpg" src="memories.mp4?v=20261201-39" aria-label="동문들이 보내온 추억 사진"></video>
+    <video controls loop playsinline controlslist="nodownload" preload="metadata" poster="cover.jpg" src="memories.mp4?v=20261201-39" aria-label="동문들이 보내온 추억 사진"></video>
     <button id="start" hidden type="button" aria-label="소리 켜고 슬라이드쇼 재생">▶ 소리 켜고 재생</button>
   </div>
   <button id="sound" type="button" hidden>소리 끄기</button>
@@ -59,7 +59,6 @@
     catch { start.hidden = true; document.querySelector('#status').textContent = '영상 아래의 재생 버튼을 눌러 주세요.'; }
   };
   video.addEventListener('play', () => { start.hidden = true; document.querySelector('#status').textContent = ''; });
-  video.addEventListener('ended', () => { start.hidden = false; });
   video.addEventListener('error', () => { start.hidden = true; document.querySelector('#status').textContent = '영상을 불러오지 못했습니다. 연결을 확인한 뒤 페이지를 새로고침해 주세요.'; });
   video.addEventListener('contextmenu', event => event.preventDefault());
   document.querySelector('#home').addEventListener('click', () => video.pause());
