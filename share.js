@@ -43,15 +43,26 @@ function shuffle() {
   }
   if (queue.length > 1 && queue.at(-1) === previous) [queue[0],queue[queue.length-1]] = [queue.at(-1),queue[0]];
 }
-async function advance() {
+const history = [];
+let position = -1;
+async function advance(back = false) {
   await ready;
   if (!tracks.length) return;
-  if (!queue.length) shuffle();
-  const item = previous = queue.pop();
+  if (back === true) position = Math.max(0, position - 1);
+  else {
+    position++;
+    if (position === history.length) {
+      if (!queue.length) shuffle();
+      history.push(queue.pop());
+    }
+  }
+  const item = previous = history[position];
+  document.querySelector('#prev').disabled = position === 0;
   const current = ++selection;
   if (stream) { stream.destroy(); stream = null; }
   audio.pause();
-  track.textContent = item.title + ' - ' + item.artist;
+  track.textContent = item.title;
+  document.querySelector('#artist').textContent = item.artist;
   next.disabled = false;
   const play = () => audio.play().catch(() => {
     if (current === selection) listen.textContent = '재생';
@@ -78,3 +89,46 @@ next.onclick = advance;
 audio.onended = advance;
 audio.onplay = () => { pauseOthers(audio); listen.textContent = '일시정지'; };
 audio.onpause = () => { listen.textContent = '재생'; };
+document.querySelector('#prev').onclick = () => advance(true);
+const volume = document.querySelector('#volume');
+const mute = document.querySelector('#mute');
+const seek = document.querySelector('#seek');
+const elapsed = document.querySelector('#elapsed');
+const duration = document.querySelector('#duration');
+audio.volume = Number(volume.value) / 100;
+function syncVolume() {
+  const silent = audio.muted || audio.volume === 0;
+  volume.value = audio.muted ? 0 : Math.round(audio.volume * 100);
+  document.querySelector('#level').value = volume.value + '%';
+  mute.setAttribute('aria-pressed', String(silent));
+  mute.textContent = silent ? '음소거 해제' : '음소거';
+}
+volume.oninput = () => {
+  audio.volume = Number(volume.value) / 100;
+  audio.muted = audio.volume === 0;
+  syncVolume();
+};
+mute.onclick = () => {
+  if (audio.volume === 0) {
+    audio.volume = 0.75;
+    audio.muted = false;
+  } else audio.muted = !audio.muted;
+  syncVolume();
+};
+audio.addEventListener('volumechange', syncVolume);
+syncVolume();
+function clock(seconds) {
+  const whole = Math.floor(seconds);
+  return Math.floor(whole / 60) + ':' + String(whole % 60).padStart(2, '0');
+}
+function syncTime() {
+  const end = Number.isFinite(audio.duration) ? audio.duration : 0;
+  seek.disabled = !end;
+  seek.max = end;
+  seek.value = audio.currentTime;
+  elapsed.textContent = clock(audio.currentTime);
+  duration.textContent = clock(end);
+  seek.setAttribute('aria-valuetext', elapsed.textContent + ' / ' + duration.textContent);
+}
+for (const event of ['timeupdate','durationchange','emptied']) audio.addEventListener(event, syncTime);
+seek.oninput = () => { if (Number.isFinite(audio.duration)) audio.currentTime = Number(seek.value); };
