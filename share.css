@@ -25,3 +25,8 @@
 #dinner:is(:fullscreen,.expanded) .deck{position:absolute;bottom:0;left:0;right:0;background:#17251df5;padding:clamp(12px,2vw,22px);transition:opacity .2s}
 #dinner.idle .deck{opacity:0;pointer-events:none}
 #dinner.idle{cursor:none}
+.hero-image img { position:absolute; inset:0; opacity:0; }
+.hero-image img:first-child, .hero-image img.outgoing { opacity:1; }
+.hero-image img.outgoing { z-index:1; }
+.hero-image img.entering { z-index:2; animation:portrait-in 850ms ease-in-out forwards; }
+@keyframes portrait-in { from { opacity:0 } to { opacity:1 } }

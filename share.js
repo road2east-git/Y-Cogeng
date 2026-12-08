@@ -179,3 +179,26 @@ document.addEventListener('keydown', event => {
     syncFullscreen();
   }
 });
+
+async function rotatePortraits() {
+  const images = Array.from(document.querySelectorAll('.hero-image img'));
+  const loaded = await Promise.allSettled(images.map(image => image.decode()));
+  const portraits = images.filter((_, index) => loaded[index].status === 'fulfilled');
+  if (portraits.length < 2) return;
+  let index = 0;
+  let timer;
+  function schedule() {
+    clearInterval(timer);
+    if (document.hidden) return;
+    timer = setInterval(() => {
+      const previous = portraits[index];
+      index = (index + 1) % portraits.length;
+      portraits.forEach(image => image.classList.remove('entering','outgoing'));
+      previous.classList.add('outgoing');
+      portraits[index].classList.add('entering');
+    }, 2000);
+  }
+  schedule();
+  document.addEventListener('visibilitychange', schedule);
+}
+rotatePortraits();
