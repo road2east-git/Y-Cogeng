@@ -196,7 +196,7 @@ async function rotatePortraits() {
       portraits.forEach(image => image.classList.remove('entering','outgoing'));
       previous.classList.add('outgoing');
       portraits[index].classList.add('entering');
-    }, 2000);
+    }, 4000);
   }
   schedule();
   document.addEventListener('visibilitychange', schedule);
