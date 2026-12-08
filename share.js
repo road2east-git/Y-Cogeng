@@ -1,9 +1,13 @@
 const dialog = document.querySelector('#sharing');
 document.querySelector('#qr').onclick = () => dialog.showModal();
 function pauseOthers(active) {
-  document.querySelectorAll('video,audio').forEach(media => {
+  document.querySelectorAll('.film video,audio').forEach(media => {
     if (media !== active) media.pause();
   });
+  if (active !== audio) {
+    dinnerActive = false;
+    picture.pause();
+  }
 }
 for (const film of document.querySelectorAll('.film')) {
   const video = film.querySelector('video');
@@ -30,6 +34,10 @@ for (const film of document.querySelectorAll('.film')) {
 }
 window.addEventListener('pagehide', () => pauseOthers(null));
 const audio = document.querySelector('audio');
+const dinner = document.querySelector('#dinner');
+const picture = document.querySelector('#dinner-picture');
+const credit = document.querySelector('#credit');
+let dinnerActive = false;
 const listen = document.querySelector('#listen');
 const next = document.querySelector('#next');
 const track = document.querySelector('#track');
@@ -46,8 +54,9 @@ function shuffle() {
 const history = [];
 let position = -1;
 async function advance(back = false) {
+  dinnerActive = true;
   await ready;
-  if (!tracks.length) return;
+  if (!tracks.length || !dinnerActive) return;
   if (back === true) position = Math.max(0, position - 1);
   else {
     position++;
@@ -61,10 +70,11 @@ async function advance(back = false) {
   const current = ++selection;
   if (stream) { stream.destroy(); stream = null; }
   audio.pause();
+  credit.textContent = item.title + ' - ' + item.artist;
   track.textContent = item.title;
   document.querySelector('#artist').textContent = item.artist;
   next.disabled = false;
-  const play = () => audio.play().catch(() => {
+  const play = () => current === selection && dinnerActive && audio.play().catch(() => {
     if (current === selection) listen.textContent = '재생';
   });
   if (audio.canPlayType('application/vnd.apple.mpegurl')) {
@@ -83,11 +93,11 @@ async function advance(back = false) {
 listen.onclick = () => {
   if (!previous) advance();
   else if (audio.paused) audio.play().catch(() => { track.textContent = '다음 곡을 선택해 주세요.'; });
-  else audio.pause();
+  else { dinnerActive = false; audio.pause(); picture.pause(); }
 };
 next.onclick = advance;
 audio.onended = advance;
-audio.onplay = () => { pauseOthers(audio); listen.textContent = '일시정지'; };
+audio.onplay = () => { dinnerActive = true; pauseOthers(audio); picture.play().catch(() => { track.textContent = '사진 영상을 재생할 수 없습니다.'; }); wakeControls(); listen.textContent = '일시정지'; };
 audio.onpause = () => { listen.textContent = '재생'; };
 document.querySelector('#prev').onclick = () => advance(true);
 const volume = document.querySelector('#volume');
@@ -132,3 +142,40 @@ function syncTime() {
 }
 for (const event of ['timeupdate','durationchange','emptied']) audio.addEventListener(event, syncTime);
 seek.oninput = () => { if (Number.isFinite(audio.duration)) audio.currentTime = Number(seek.value); };
+const full = document.querySelector('#fullscreen');
+let idleTimer;
+function expanded() {
+  return document.fullscreenElement === dinner || dinner.classList.contains('expanded');
+}
+function wakeControls() {
+  clearTimeout(idleTimer);
+  dinner.classList.remove('idle');
+  if (expanded()) idleTimer = setTimeout(() => {
+    if (!audio.paused && !dinner.querySelector(':focus-visible')) dinner.classList.add('idle');
+  }, 3000);
+}
+function syncFullscreen() {
+  const on = expanded();
+  full.textContent = on ? '전체화면 종료' : '전체화면';
+  full.setAttribute('aria-pressed', String(on));
+  document.body.classList.toggle('dinner-expanded', on);
+  wakeControls();
+}
+full.onclick = async () => {
+  if (document.fullscreenElement === dinner) await document.exitFullscreen();
+  else if (dinner.classList.contains('expanded')) dinner.classList.remove('expanded');
+  else {
+    try { await dinner.requestFullscreen(); }
+    catch { dinner.classList.add('expanded'); }
+  }
+  syncFullscreen();
+};
+document.addEventListener('fullscreenchange', syncFullscreen);
+for (const event of ['pointermove','pointerdown','keydown','focusin','focusout']) dinner.addEventListener(event, wakeControls);
+audio.addEventListener('pause', wakeControls);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && dinner.classList.contains('expanded')) {
+    dinner.classList.remove('expanded');
+    syncFullscreen();
+  }
+});
